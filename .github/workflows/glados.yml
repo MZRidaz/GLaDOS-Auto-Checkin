@@ -3,7 +3,7 @@ name: GLaDOS Auto Checkin
 on:
   workflow_dispatch:  # 手动触发
   schedule:
-    - cron: '0 4 * * *'   # 每日 UTC 4 点签到（北京时间 12 点）
+    - cron: '23 4 * * *'  # 每日 UTC 4:23 签到（北京时间 12:23，避开整点高峰）
     - cron: '0 0 1 * *'   # 每月 1 号保活空提交
 
 jobs:
@@ -28,12 +28,14 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install "requests==2.32.3" --no-cache-dir
+        run: pip install "curl_cffi>=0.7.0" "requests==2.32.3" --no-cache-dir
 
       - name: Run checkin
         run: python checkin.py
         env:
           COOKIES: ${{ secrets.COOKIES || vars.COOKIES }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+          IMPERSONATE: ${{ vars.IMPERSONATE }}
           SENDKEY: ${{ secrets.SENDKEY }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
@@ -47,7 +49,6 @@ jobs:
           YUNHU_TOKEN: ${{ secrets.YUNHU_TOKEN }}
           YUNHU_RECV_ID: ${{ secrets.YUNHU_RECV_ID }}
           YUNHU_RECV_TYPE: ${{ secrets.YUNHU_RECV_TYPE }}
-          # #9 积分兑换计划（可选；不配置则默认不兑换，不影响现有签到）
           EXCHANGE_PLAN: ${{ secrets.EXCHANGE_PLAN }}
           GLADOS_EXCHANGE_PLAN: ${{ secrets.GLADOS_EXCHANGE_PLAN }}
 
